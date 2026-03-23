@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:;">
+<title>FLIXORA — Free Global Streaming</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#09090f;color:#f0f0f8;font-family:system-ui,-apple-system,sans-serif;min-height:100vh;overflow-x:hidden}
+header{background:#111118;padding:0 1rem;display:flex;align-items:center;gap:.7rem;position:sticky;top:0;z-index:300;border-bottom:1px solid rgba(255,255,255,0.08);height:54px;flex-wrap:wrap}
+.logo{font-size:1.6rem;font-weight:900;letter-spacing:3px;color:#e63946;flex-shrink:0;cursor:pointer}
+.logo span{color:#c77dff}
+.srch{flex:1;min-width:130px;max-width:300px;display:flex;align-items:center;background:#1a1a24;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:0 10px;gap:6px}
+.srch input{background:none;border:none;outline:none;color:#f0f0f8;font-size:12px;width:100%;padding:8px 0;font-family:inherit}
+.srch input::placeholder{color:#55556a}
+.hbtns{display:flex;gap:4px;margin-left:auto;align-items:center;flex-wrap:wrap}
+.hbtn{background:#1a1a24;border:1px solid rgba(255,255,255,0.08);color:#9898b8;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:11px;transition:.2s;white-space:nowrap;font-family:inherit}
+.hbtn:hover{color:#f0f0f8;background:#22222f}
+.hbtn.on{background:rgba(244,196,48,.12);border-color:rgba(244,196,48,.35);color:#f4c430}
+.hsel{background:#1a1a24;border:1px solid rgba(255,255,255,0.08);color:#9898b8;padding:5px 22px 5px 9px;border-radius:7px;font-size:11px;cursor:pointer;font-family:inherit;outline:none;appearance:none}
+.tabs{display:flex;gap:2px;background:#111118;border-bottom:1px solid rgba(255,255,255,0.08);padding:.35rem 1rem;overflow-x:auto}
+.tab{background:none;border:none;color:#55556a;padding:6px 12px;border-radius:7px;font-size:12px;cursor:pointer;font-family:inherit;transition:.2s;white-space:nowrap;flex-shrink:0}
+.tab:hover{color:#f0f0f8;background:#1a1a24}
+.tab.on{font-weight:600;color:#fff}
+.tab.on.t-all{background:#e63946}.tab.on.t-tv{background:#4cc9f0;color:#09090f}.tab.on.t-films{background:#c77dff}.tab.on.t-series{background:#f4a261;color:#09090f}.tab.on.t-kids{background:#ff9f43;color:#09090f}.tab.on.t-arabic{background:#2d6a4f}.tab.on.t-regional{background:#6a2d6a}.tab.on.t-islamic{background:#1a7a4a}.tab.on.t-medical{background:#00b4d8;color:#09090f}
+.hero{padding:1.6rem 1rem 1rem;border-bottom:1px solid rgba(255,255,255,0.08);position:relative;overflow:hidden;background:#09090f}
+.hero h1{font-size:clamp(1.5rem,3.5vw,2.4rem);font-weight:900;letter-spacing:2px;line-height:1.1;margin-bottom:.3rem}
+.hero p{color:#9898b8;font-size:12px;margin-bottom:.9rem}
+.pills{display:flex;gap:4px;flex-wrap:wrap}
+.pill{background:#1a1a24;border:1px solid rgba(255,255,255,0.08);color:#9898b8;padding:4px 11px;border-radius:20px;font-size:11px;cursor:pointer;transition:.2s;white-space:nowrap;font-family:inherit}
+.pill:hover{background:#22222f;color:#f0f0f8}
+.pill.on{border-color:transparent;color:#fff;background:#e63946}
+.pill.on.sp{background:#2dc653;color:#09090f}
+.pill.on.bl{background:#4cc9f0;color:#09090f}
+.pill.on.or{background:#f4a261;color:#09090f}
+.pill.on.pu{background:#c77dff}
+.pill.on.gr{background:#666}
+.pill.on.te{background:#2d6a4f}
+.pill.on.cy{background:#0fbcad;color:#09090f}
+.pill.on.me{background:#00b4d8;color:#09090f}
+.pill.on.is{background:#1a7a4a}
+.sbar{display:flex;gap:.9rem;padding:.45rem 1rem;background:#111118;border-bottom:1px solid rgba(255,255,255,0.08);overflow-x:auto;align-items:center}
+.stat{text-align:center;flex-shrink:0}
+.snum{font-size:1.1rem;font-weight:700}
+.slbl{font-size:9px;color:#55556a;text-transform:uppercase;letter-spacing:.5px}
+.prayer{background:#040d07;border-bottom:1px solid rgba(26,122,74,.2);padding:.45rem 1rem;display:flex;align-items:center;gap:.8rem;overflow-x:auto}
+.prayer-ttl{font-weight:700;font-size:.8rem;letter-spacing:2px;color:#2dc653;flex-shrink:0;text-transform:uppercase}
+.pt{text-align:center;flex-shrink:0;padding:2px 7px;border-radius:5px}
+.pt.active{background:rgba(45,198,83,.12)}
+.pt-n{font-size:9px;color:#55556a;text-transform:uppercase}
+.pt-t{font-size:12px;font-weight:600}
+.pt.active .pt-t,.pt.active .pt-n{color:#2dc653}
+.hijri{font-size:10px;color:#55556a;margin-left:auto;flex-shrink:0}
+.recent{padding:.55rem 1rem;background:#111118;border-bottom:1px solid rgba(255,255,255,0.08)}
+.recent-ttl{font-size:.75rem;font-weight:700;letter-spacing:2px;color:#9898b8;margin-bottom:.4rem;text-transform:uppercase}
+.recent-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.rchip{background:#1a1a24;border:1px solid rgba(255,255,255,0.08);border-radius:7px;padding:4px 10px;font-size:11px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;flex-shrink:0}
+.rchip:hover{background:#22222f}
+.main{padding:1rem}
+.gtitle{font-size:1rem;font-weight:700;letter-spacing:2px;color:#9898b8;margin-bottom:.9rem;display:flex;align-items:center;gap:8px;text-transform:uppercase}
+.gtitle::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.08)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin-bottom:1.5rem}
+.card{background:#111118;border:1px solid rgba(255,255,255,0.08);border-radius:10px;overflow:hidden;cursor:pointer;transition:.22s}
+.card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.15);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.thumb{width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:#1a1a24}
+.thumb .ico{font-size:2rem;z-index:1}
+.cb{position:absolute;top:5px;left:5px;font-size:8px;padding:2px 6px;border-radius:3px;font-weight:600;text-transform:uppercase;z-index:2;letter-spacing:.3px;background:rgba(230,57,70,.2);color:#e63946}
+.tr{position:absolute;top:5px;right:5px;font-size:8px;padding:2px 6px;border-radius:3px;z-index:2;background:rgba(45,198,83,.18);color:#2dc653}
+.tr.live{background:rgba(230,57,70,.18);color:#e63946}
+.sr{position:absolute;bottom:5px;right:5px;font-size:8px;padding:2px 5px;border-radius:3px;background:rgba(0,0,0,.6);color:#55556a;z-index:2}
+.pin-ico{position:absolute;bottom:5px;left:5px;font-size:10px;z-index:2}
+.pov{position:absolute;inset:0;background:rgba(0,0,0,.52);display:none;align-items:center;justify-content:center;flex-direction:column;gap:3px;font-size:1.7rem;z-index:3}
+.pov small{font-size:9px;color:rgba(255,255,255,.75)}
+.card:hover .pov{display:flex}
+.cbody{padding:7px 8px}
+.cname{font-size:11px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmeta{font-size:9px;color:#55556a;display:flex;justify-content:space-between;align-items:center}
+.acts{display:flex;gap:2px}
+.fstar,.pinb{background:none;border:none;cursor:pointer;font-size:11px;padding:0;color:#55556a;transition:.2s;line-height:1}
+.fstar.on{color:#f4c430}.pinb.on{color:#f4c430}
+.bg-news{background:linear-gradient(135deg,#150a0a,#2d1010)}
+.bg-sports{background:linear-gradient(135deg,#0a150a,#102210)}
+.bg-films{background:linear-gradient(135deg,#150a25,#22103d)}
+.bg-classic{background:linear-gradient(135deg,#15120a,#221a0d)}
+.bg-series{background:linear-gradient(135deg,#0a1520,#0d2235)}
+.bg-docs{background:linear-gradient(135deg,#081508,#0d2210)}
+.bg-tv{background:linear-gradient(135deg,#0a1020,#0d1535)}
+.bg-music{background:linear-gradient(135deg,#150a15,#220d22)}
+.bg-arabic{background:linear-gradient(135deg,#0a1508,#0f2010)}
+.bg-turkish{background:linear-gradient(135deg,#150a0a,#240d0d)}
+.bg-indian{background:linear-gradient(135deg,#151008,#221808)}
+.bg-french{background:linear-gradient(135deg,#080f15,#0d1a25)}
+.bg-kids{background:linear-gradient(135deg,#151008,#25200a)}
+.bg-animation{background:linear-gradient(135deg,#0a0520,#150a30)}
+.bg-mecca{background:linear-gradient(135deg,#0d0a02,#1a1504)}
+.bg-quran{background:linear-gradient(135deg,#061208,#0a200e)}
+.bg-lectures{background:linear-gradient(135deg,#061510,#0a2218)}
+.bg-islamic{background:linear-gradient(135deg,#061208,#0a1e0d)}
+.bg-icu{background:linear-gradient(135deg,#020d12,#041820)}
+.bg-nursing{background:linear-gradient(135deg,#080520,#100830)}
+.bg-webinar{background:linear-gradient(135deg,#140505,#280a0a)}
+.bg-pharma{background:linear-gradient(135deg,#141005,#221a08)}
+.bg-anatomy{background:linear-gradient(135deg,#051408,#091f0d)}
+.bg-clinical{background:linear-gradient(135deg,#050e14,#081625)}
+.bg-cme{background:linear-gradient(135deg,#0d0520,#180a30)}
+.bg-youtube{background:linear-gradient(135deg,#140505,#200808)}
+.pg{display:flex;gap:4px;justify-content:center;margin-bottom:1.2rem;flex-wrap:wrap;align-items:center}
+.pgbtn{background:#1a1a24;border:1px solid rgba(255,255,255,0.08);color:#9898b8;padding:4px 10px;border-radius:5px;cursor:pointer;font-size:11px;font-family:inherit}
+.pgbtn:hover{background:#22222f}.pgbtn.cur{background:#e63946;border-color:#e63946;color:#fff}
+.pgbtn.cur.med{background:#00b4d8;border-color:#00b4d8;color:#09090f}
+.pgbtn.cur.isl{background:#1a7a4a;border-color:#1a7a4a;color:#fff}
+.empty{text-align:center;padding:3rem;color:#55556a;grid-column:1/-1}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:1000;display:flex;align-items:center;justify-content:center;padding:.75rem}
+.modal{background:#111118;border:1px solid rgba(255,255,255,0.08);border-radius:13px;width:100%;max-width:780px;max-height:93vh;overflow:hidden;display:flex;flex-direction:column}
+.mhead{padding:.7rem 1rem;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:7px}
+.mhead h2{font-size:1rem;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbtns{display:flex;gap:4px;flex-shrink:0}
+.mbtn{background:#1a1a24;border:1px solid rgba(255,255,255,0.08);color:#9898b8;height:26px;padding:0 9px;border-radius:5px;cursor:pointer;font-size:10px;display:flex;align-items:center;gap:3px;font-family:inherit;white-space:nowrap}
+.mbtn:hover{background:#22222f;color:#f0f0f8}
+.mbody{flex:1;overflow-y:auto}
+.vwrap{width:100%;aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center;position:relative}
+.vwrap iframe{width:100%;height:100%;border:none}
+.pip-ov{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.65);border:none;color:#fff;padding:3px 9px;border-radius:5px;cursor:pointer;font-size:10px;z-index:5}
+.vph{text-align:center;color:#55556a;padding:1.5rem 1rem}
+.vph .vi{font-size:2.2rem;display:block;margin-bottom:.5rem}
+.vph p{font-size:11px;margin-bottom:.6rem;line-height:1.5;max-width:340px;margin-left:auto;margin-right:auto}
+.wbtn{display:inline-block;padding:8px 18px;border-radius:7px;font-size:12px;font-weight:600;text-decoration:none;margin:3px;color:#fff;background:#e63946}
+.wbtn.alt{background:#22222f;border:1px solid rgba(255,255,255,0.08);color:#9898b8}
+.wbtn.med{background:#00b4d8;color:#09090f}
+.wbtn.isl{background:#1a7a4a}
+.minfo{padding:.8rem 1rem}
+.mdesc{font-size:11px;color:#9898b8;line-height:1.6;margin-bottom:.5rem}
+.mbadges{display:flex;gap:3px;flex-wrap:wrap}
+.mb{font-size:10px;padding:2px 7px;border-radius:20px;text-decoration:none;display:inline-block;background:#1a1a24;color:#9898b8}
+.ldot{width:5px;height:5px;border-radius:50%;background:#2dc653;display:inline-block;margin-right:3px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.pip-player{position:fixed;bottom:12px;right:12px;width:280px;height:158px;background:#000;border-radius:9px;border:2px solid rgba(255,255,255,0.08);z-index:500;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.6);display:none}
+.pip-player.show{display:block}
+.pip-player iframe{width:100%;height:100%;border:none}
+.pip-cls{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.7);border:none;color:#fff;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:11px;z-index:6;display:flex;align-items:center;justify-content:center}
+.pip-lbl{position:absolute;bottom:4px;left:7px;font-size:8px;color:rgba(255,255,255,.6);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hidden{display:none!important}
+@media(max-width:400px){.grid{grid-template-columns:repeat(2,1fr);gap:8px}}
+</style>
+</head>
+<body>
+
+<div class="pip-player" id="pip">
+  <button class="pip-cls" onclick="closePip()">✕</button>
+  <div id="pipC"></div>
+  <div class="pip-lbl" id="pipL"></div>
+</div>
+
+<header>
+  <div class="logo" onclick="resetAll()">FLIX<span>ORA</span></div>
+  <div class="srch"><span style="color:#55556a">⌕</span><input id="sq" type="text" placeholder="Search channels, topics, countries..."></div>
+  <div class="hbtns">
+    <select class="hsel" id="langF" onchange="setLang(this.value)">
+      <option value="all">🌐 Language</option>
+      <option value="ara">🇸🇦 Arabic</option>
+      <option value="eng">🇬🇧 English</option>
+      <option value="fra">🇫🇷 French</option>
+      <option value="deu">🇩🇪 German</option>
+      <option value="hin">🇮🇳 Hindi</option>
+      <option value="tur">🇹🇷 Turkish</option>
+      <option value="urd">🇵🇰 Urdu</option>
+      <option value="spa">🇪🇸 Spanish</option>
+      <option value="por">🇧🇷 Portuguese</option>
+      <option value="zho">🇨🇳 Chinese</option>
+    </select>
+    <button class="hbtn" id="fvbtn" onclick="toggleFavs()">★ Favs</button>
+    <button class="hbtn" id="thbtn" onclick="toggleTheme()">🌙</button>
+    <button class="hbtn" onclick="togglePip()">⧉ PiP</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab on t-all"     onclick="setTab('all',this)">🌍 All</button>
+  <button class="tab t-tv"         onclick="setTab('tv',this)">📡 Live TV</button>
+  <button class="tab t-films"      onclick="setTab('films',this)">🎬 Films</button>
+  <button class="tab t-series"     onclick="setTab('series',this)">📺 Series</button>
+  <button class="tab t-kids"       onclick="setTab('kids',this)">🧒 Kids</button>
+  <button class="tab t-arabic"     onclick="setTab('arabic',this)">🇸🇦 Arabic</button>
+  <button class="tab t-regional"   onclick="setTab('regional',this)">🌏 Regional</button>
+  <button class="tab t-islamic"    onclick="setTab('islamic',this)">🕌 Islamic</button>
+  <button class="tab t-medical"    onclick="setTab('medical',this)">🏥 Medical</button>
+</div>
+
+<div class="prayer hidden" id="prayerBar">
+  <div class="prayer-ttl">🕌 Prayer Times</div>
+  <div style="display:flex;gap:4px" id="ptimes"></div>
+  <div class="hijri" id="hijriD"></div>
+</div>
+
+<div class="hero" id="hero">
+  <h1 id="htitle">Free <span style="color:#e63946">Live TV, Films,</span><br>Series &amp; More</h1>
+  <p id="hsub">100% free — live TV, films, series, kids, Islamic content &amp; medical courses worldwide.</p>
+  <div class="pills" id="pillsRow">
+    <button class="pill on"    onclick="setCat('all',this)">All</button>
+    <button class="pill bl"   onclick="setCat('tv',this)">📡 Live TV</button>
+    <button class="pill"      onclick="setCat('news',this)">📰 News</button>
+    <button class="pill sp"   onclick="setCat('sports',this)">⚽ Sports</button>
+    <button class="pill pu"   onclick="setCat('films',this)">🎬 Films</button>
+    <button class="pill or"   onclick="setCat('series',this)">📺 Series</button>
+    <button class="pill sp"   onclick="setCat('docs',this)">🔬 Docs</button>
+    <button class="pill gr"   onclick="setCat('classic',this)">🎞 Classics</button>
+    <button class="pill sp"   onclick="setCat('kids',this)">🧒 Kids</button>
+    <button class="pill or"   onclick="setCat('music',this)">🎵 Music</button>
+    <select class="hsel" id="csel" onchange="setCountry(this.value)" style="border-radius:20px;padding:4px 22px 4px 10px"><option value="all">🌍 Country</option></select>
+  </div>
+</div>
+
+<div class="sbar">
+  <div class="stat"><div class="snum" id="stotal" style="color:#f0f0f8">0</div><div class="slbl">Showing</div></div>
+  <div class="stat"><div class="snum" id="stv" style="color:#4cc9f0">0</div><div class="slbl">Live TV</div></div>
+  <div class="stat"><div class="snum" id="sfilms" style="color:#c77dff">0</div><div class="slbl">Films</div></div>
+  <div class="stat"><div class="snum" id="sseries" style="color:#f4a261">0</div><div class="slbl">Series</div></div>
+  <div class="stat"><div class="snum" id="smed" style="color:#00b4d8">0</div><div class="slbl">Medical</div></div>
+  <div class="stat"><div class="snum" id="sfavs" style="color:#f4c430">0</div><div class="slbl">Favs</div></div>
+  <div style="margin-left:auto;font-size:9px;color:#55556a;flex-shrink:0" id="apiSt">⚡ Loading live channels...</div>
+</div>
+
+<div class="recent hidden" id="recentBar">
+  <div class="recent-ttl">⏱ Recently Watched</div>
+  <div class="recent-row" id="recentRow"></div>
+</div>
+
+<div class="main">
+  <div class="gtitle" id="gtitle">ALL CONTENT</div>
+  <div class="grid" id="grid"></div>
+  <div class="pg hidden" id="pgbar"></div>
+</div>
+
+<div class="modal-bg hidden" id="modal">
+  <div class="modal">
+    <div class="mhead">
+      <span id="mflag" style="font-size:1.1rem"></span>
+      <h2 id="mtitle"></h2>
+      <div class="mbtns">
+        <button class="mbtn" id="mfavb" onclick="mFav()">☆ Save</button>
+        <button class="mbtn" id="mpinb" onclick="mPin()">📍 Pin</button>
+        <button class="mbtn" onclick="mPip()">⧉ PiP</button>
+        <button class="mbtn" onclick="closeModal()">✕</button>
+      </div>
+    </div>
+    <div class="mbody">
+      <div class="vwrap" id="vwrap"></div>
+      <div class="minfo">
+        <p class="mdesc" id="mdesc"></p>
+        <div class="mbadges" id="mbs"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const MED=['icu','nursing','webinar','pharma','anatomy','clinical','cme','youtube'];
+const ISL=['mecca','quran','lectures','islamic'];
+const KIDS=['kids','animation'];
+const TAB={all:null,tv:['tv','news','sports','music','french'],films:['films','classic'],series:['series'],kids:KIDS,arabic:['arabic'],regional:['turkish','indian','french'],islamic:ISL,medical:MED};
+
+const DATA=[
+{id:'n1',n:'Al Jazeera English',cat:'news',co:'QA',fl:'🇶🇦',ic:'📡',src:'AJE',lg:'eng',live:1,d:'24/7 English international news.',em:'https://www.youtube.com/embed/live_stream?channel=UCNye-wNBqNL5ZzHSJj3l8Bg&autoplay=1',w:'https://www.aljazeera.com/live/'},
+{id:'n2',n:'DW News',cat:'news',co:'DE',fl:'🇩🇪',ic:'🗞',src:'DW',lg:'eng',live:1,d:"Germany's international broadcaster.",em:'https://www.youtube.com/embed/live_stream?channel=UCknLrEdhRCp1aegoMqRaCZg&autoplay=1',w:'https://www.dw.com/en/live-tv/s-9837'},
+{id:'n3',n:'Sky News Live',cat:'news',co:'GB',fl:'🇬🇧',ic:'🌩',src:'Sky',lg:'eng',live:1,d:'UK Sky News 24/7.',em:'https://www.youtube.com/embed/live_stream?channel=UCoMdktPbSTixAyNGwb-UYkQ&autoplay=1',w:'https://news.sky.com/watch-sky-news-live'},
+{id:'n4',n:'NHK World Live',cat:'news',co:'JP',fl:'🇯🇵',ic:'🏯',src:'NHK',lg:'eng',live:1,d:"Japan's English news channel.",em:'https://www.youtube.com/embed/live_stream?channel=UCERcNHBonJe4MFT1sDEz67A&autoplay=1',w:'https://www3.nhk.or.jp/nhkworld/en/live/'},
+{id:'n5',n:'Euronews Live',cat:'news',co:'EU',fl:'🇪🇺',ic:'⚡',src:'Euronews',lg:'eng',live:1,d:'Pan-European news channel.',em:'https://www.youtube.com/embed/live_stream?channel=UCG4MCJ6j5R7FTZP8OHQK7tA&autoplay=1',w:'https://www.euronews.com/live'},
+{id:'n6',n:'TRT World',cat:'news',co:'TR',fl:'🇹🇷',ic:'🌙',src:'TRT',lg:'eng',live:1,d:'Turkey international English news.',em:'https://www.youtube.com/embed/live_stream?channel=UC7DHMbfwACTIVvUiPCWzWcg&autoplay=1',w:'https://www.trtworld.com/live'},
+{id:'n7',n:'CGTN English',cat:'news',co:'CN',fl:'🇨🇳',ic:'🐉',src:'CGTN',lg:'eng',live:1,d:'China Global Television Network.',em:'https://www.youtube.com/embed/live_stream?channel=UCocaKpUqWE6bNXbZaA3MjnA&autoplay=1',w:'https://www.cgtn.com/'},
+{id:'n8',n:'Times Now India',cat:'news',co:'IN',fl:'🇮🇳',ic:'⏰',src:'TimesNow',lg:'eng',live:1,d:"India's top English news.",em:'https://www.youtube.com/embed/live_stream?channel=UCt4t-jeY85JegMlZ-E5UWtA&autoplay=1',w:'https://www.timesnownews.com/live-tv'},
+{id:'a1',n:'Al Jazeera Arabic — الجزيرة',cat:'arabic',co:'QA',fl:'🇶🇦',ic:'📡',src:'AJE',lg:'ara',live:1,d:'قناة الجزيرة العربية.',em:'https://www.youtube.com/embed/live_stream?channel=UChNHNgnAMgnaX0WMSP0BCPQ&autoplay=1',w:'https://www.aljazeera.net/'},
+{id:'a2',n:'Al Arabiya — العربية',cat:'arabic',co:'AE',fl:'🇦🇪',ic:'⭐',src:'AlArabiya',lg:'ara',live:1,d:'Al Arabiya 24/7.',em:'https://www.youtube.com/embed/live_stream?channel=UCEhpGs5SsKqUFMsWq5dMrDg&autoplay=1',w:'https://www.alarabiya.net/'},
+{id:'a3',n:'BBC Arabic — بي بي سي',cat:'arabic',co:'GB',fl:'🇬🇧',ic:'🎙',src:'BBC',lg:'ara',live:1,d:'BBC Arabic live news.',em:'https://www.youtube.com/embed/live_stream?channel=UCLqnmYMwd9_JjovfQCWOvYQ&autoplay=1',w:'https://www.bbc.com/arabic'},
+{id:'a4',n:'Sky News Arabia',cat:'arabic',co:'AE',fl:'🇦🇪',ic:'🌩',src:'Sky',lg:'ara',live:1,d:'Sky News Arabia 24/7.',em:'https://www.youtube.com/embed/live_stream?channel=UCmrrHMHrQhEkwv1lGRsJH5Q&autoplay=1',w:'https://www.skynewsarabia.com/'},
+{id:'a5',n:'DW Arabic — دويتشه فيله',cat:'arabic',co:'DE',fl:'🇩🇪',ic:'🗞',src:'DW',lg:'ara',live:1,d:'Deutsche Welle Arabic.',em:'https://www.youtube.com/embed/live_stream?channel=UCMc4ToSQFMR6T40mQBDXwkw&autoplay=1',w:'https://www.dw.com/ar/'},
+{id:'a6',n:'France 24 Arabic',cat:'arabic',co:'FR',fl:'🇫🇷',ic:'🗼',src:'F24',lg:'ara',live:1,d:'France 24 Arabic news.',em:'https://www.youtube.com/embed/live_stream?channel=UCaS3RL_5pnFdj5KBE0Q0F8A&autoplay=1',w:'https://www.france24.com/ar/'},
+{id:'a7',n:'RT Arabic — روسيا اليوم',cat:'arabic',co:'RU',fl:'🇷🇺',ic:'📻',src:'RT',lg:'ara',live:1,d:'RT Arabic news.',em:'https://www.youtube.com/embed/live_stream?channel=UCaqHKqTpkKMmhJj7nKb5YBQ&autoplay=1',w:'https://arabic.rt.com/'},
+{id:'r1',n:'NDTV India',cat:'indian',co:'IN',fl:'🇮🇳',ic:'🪔',src:'NDTV',lg:'eng',live:1,d:"India's leading English news.",em:'https://www.youtube.com/embed/live_stream?channel=UCZFMm1mMw0F81Z37aaEzTUA&autoplay=1',w:'https://www.ndtv.com/live-tv'},
+{id:'r2',n:'DD National — दूरदर्शन',cat:'indian',co:'IN',fl:'🇮🇳',ic:'🏛',src:'DD',lg:'hin',live:1,d:"India's national broadcaster.",em:'https://www.youtube.com/embed/live_stream?channel=UCF2MZs_GVVQpJKBKXKKGKGA&autoplay=1',w:'https://ddnational.gov.in/'},
+{id:'r3',n:'TRT 1 — Türkçe',cat:'turkish',co:'TR',fl:'🇹🇷',ic:'📺',src:'TRT',lg:'tur',live:1,d:'TRT 1 Turkish main channel.',em:'',w:'https://www.trt1.com.tr/canli-yayin'},
+{id:'r4',n:'ARTE Culture',cat:'french',co:'FR',fl:'🇫🇷',ic:'🎨',src:'ARTE',lg:'fra',live:1,d:'Franco-German culture and arts.',em:'https://www.youtube.com/embed/live_stream?channel=UCwI-JbGNsojunnHbFAc0M4Q&autoplay=1',w:'https://www.arte.tv/en/'},
+{id:'r5',n:'TV5Monde',cat:'french',co:'FR',fl:'🇫🇷',ic:'🥐',src:'TV5',lg:'fra',live:1,d:'French-language international.',em:'',w:'https://www.tv5monde.com/'},
+{id:'s1',n:'Red Bull TV',cat:'sports',co:'AT',fl:'🇦🇹',ic:'🔴',src:'RedBull',lg:'eng',d:'Free extreme sports.',em:'',w:'https://www.redbull.com/int-en/tv'},
+{id:'s2',n:'FIFA TV Official',cat:'sports',co:'Int',fl:'🌍',ic:'⚽',src:'FIFA',lg:'eng',live:1,d:'Official FIFA football.',em:'https://www.youtube.com/embed/live_stream?channel=UCpcTrCXblq78GZrTUTLWeBw&autoplay=1',w:'https://www.youtube.com/@fifaworldcup'},
+{id:'s3',n:'Olympics Channel',cat:'sports',co:'Int',fl:'🌍',ic:'🏅',src:'Olympics',lg:'eng',d:'Free Olympic content.',em:'',w:'https://www.youtube.com/@olympics'},
+{id:'s4',n:'NBA YouTube',cat:'sports',co:'US',fl:'🇺🇸',ic:'🏀',src:'NBA',lg:'eng',live:1,d:'Free NBA highlights.',em:'https://www.youtube.com/embed/live_stream?channel=UCWJ2lWNubArHWmf3FIHbfcQ&autoplay=1',w:'https://www.youtube.com/@NBA'},
+{id:'f1',n:'Nosferatu (1922)',cat:'classic',co:'DE',fl:'🇩🇪',ic:'🧛',src:'Archive',lg:'deu',d:'German horror masterpiece.',em:'https://archive.org/embed/Nosferatu_201303',w:'https://archive.org/details/Nosferatu_201303'},
+{id:'f2',n:'Metropolis (1927)',cat:'classic',co:'DE',fl:'🇩🇪',ic:'🏙️',src:'Archive',lg:'deu',d:"Fritz Lang's sci-fi classic.",em:'https://archive.org/embed/MetropolisByFritzLang',w:'https://archive.org/details/MetropolisByFritzLang'},
+{id:'f3',n:'Chaplin — The Kid',cat:'classic',co:'US',fl:'🇺🇸',ic:'🎩',src:'Archive',lg:'eng',d:"Chaplin's first feature.",em:'https://archive.org/embed/TheKid_814',w:'https://archive.org/details/TheKid_814'},
+{id:'f4',n:'Night of the Living Dead',cat:'classic',co:'US',fl:'🇺🇸',ic:'🧟',src:'Archive',lg:'eng',d:"Romero's 1968 zombie classic.",em:'https://archive.org/embed/night_of_the_living_dead',w:'https://archive.org/details/night_of_the_living_dead'},
+{id:'f5',n:'Sherlock Jr. — Keaton',cat:'classic',co:'US',fl:'🇺🇸',ic:'🔍',src:'Archive',lg:'eng',d:'Buster Keaton 1924 comedy.',em:'https://archive.org/embed/SherlockJr_920',w:'https://archive.org/details/SherlockJr_920'},
+{id:'f6',n:'Tubi — Free Movies',cat:'films',co:'US',fl:'🇺🇸',ic:'🎬',src:'Tubi',lg:'eng',d:'Thousands of free movies.',em:'',w:'https://tubitv.com/category/movies'},
+{id:'f7',n:'Pluto TV Movies',cat:'films',co:'Int',fl:'🌍',ic:'🪐',src:'Pluto',lg:'eng',live:1,d:'Live movie channels 24/7.',em:'',w:'https://pluto.tv/en/live-tv/section/movies'},
+{id:'f8',n:'Crackle — Sony',cat:'films',co:'US',fl:'🇺🇸',ic:'⚡',src:'Crackle',lg:'eng',d:"Sony's free movies.",em:'',w:'https://www.crackle.com/'},
+{id:'f9',n:'Plex Free Movies',cat:'films',co:'Int',fl:'🌍',ic:'🎭',src:'Plex',lg:'eng',d:'Free films — no subscription.',em:'',w:'https://www.plex.tv/en/watch-free-movies-tv/'},
+{id:'f10',n:'Popcornflix',cat:'films',co:'US',fl:'🇺🇸',ic:'🍿',src:'Popcornflix',lg:'eng',d:'Free movies — no sign-up.',em:'',w:'https://www.popcornflix.com/'},
+{id:'sr1',n:'Tubi — Free Series',cat:'series',co:'US',fl:'🇺🇸',ic:'📺',src:'Tubi',lg:'eng',d:'Thousands of free TV series.',em:'',w:'https://tubitv.com/category/television'},
+{id:'sr2',n:'Peacock Free',cat:'series',co:'US',fl:'🇺🇸',ic:'🦚',src:'Peacock',lg:'eng',d:'NBC classics free.',em:'',w:'https://www.peacocktv.com/'},
+{id:'sr3',n:'Pluto TV Series',cat:'series',co:'Int',fl:'🌍',ic:'🎞',src:'Pluto',lg:'eng',live:1,d:'Free live series channels.',em:'',w:'https://pluto.tv/en/live-tv'},
+{id:'sr4',n:'Plex Free Series',cat:'series',co:'Int',fl:'🌍',ic:'🌐',src:'Plex',lg:'eng',d:'Free on-demand series.',em:'',w:'https://www.plex.tv/en/watch-free-movies-tv/'},
+{id:'d1',n:'NASA TV Live',cat:'docs',co:'US',fl:'🇺🇸',ic:'🚀',src:'NASA',lg:'eng',live:1,d:'Live NASA missions 24/7.',em:'https://www.youtube.com/embed/21X5lGlDOfg?autoplay=1',w:'https://www.nasa.gov/live/'},
+{id:'d2',n:'NatGeo YouTube',cat:'docs',co:'US',fl:'🇺🇸',ic:'🌿',src:'NatGeo',lg:'eng',live:1,d:'Free wildlife documentaries.',em:'https://www.youtube.com/embed/live_stream?channel=UCpVm7bg6pXKo1Pr6k5kxG9A&autoplay=1',w:'https://www.youtube.com/@NatGeo'},
+{id:'d3',n:'Documentary Heaven',cat:'docs',co:'Int',fl:'🌍',ic:'🌐',src:'DocHeaven',lg:'eng',d:'Thousands of free documentaries.',em:'',w:'https://documentaryheaven.com/'},
+{id:'d4',n:'BBC Earth YouTube',cat:'docs',co:'GB',fl:'🇬🇧',ic:'🌍',src:'BBC',lg:'eng',live:1,d:'Free BBC Earth nature docs.',em:'https://www.youtube.com/embed/live_stream?channel=UCwmZiChSryoWQCZMIQezgTg&autoplay=1',w:'https://www.youtube.com/@BBCEarth'},
+{id:'k1',n:'Cartoon Network',cat:'kids',co:'US',fl:'🇺🇸',ic:'🎨',src:'YouTube',lg:'eng',live:1,d:'Free Cartoon Network.',em:'https://www.youtube.com/embed/live_stream?channel=UCmA5aKwTBRXAqftSVBjlGSg&autoplay=1',w:'https://www.youtube.com/@CartoonNetwork'},
+{id:'k2',n:'PBS Kids',cat:'kids',co:'US',fl:'🇺🇸',ic:'🦁',src:'PBS',lg:'eng',live:1,d:'Free educational kids TV.',em:'https://www.youtube.com/embed/live_stream?channel=UCg9SgF1JCWY5gGmkU30I2kA&autoplay=1',w:'https://pbskids.org/'},
+{id:'k3',n:'Cocomelon',cat:'kids',co:'US',fl:'🇺🇸',ic:'🎵',src:'YouTube',lg:'eng',live:1,d:'Kids nursery rhymes.',em:'https://www.youtube.com/embed/live_stream?channel=UCbCmjCuTUZos6Inko4u57UQ&autoplay=1',w:'https://www.youtube.com/@CoComelon'},
+{id:'k4',n:'Spacetoon Arabic — سبيستون',cat:'kids',co:'AE',fl:'🇦🇪',ic:'🚀',src:'Spacetoon',lg:'ara',d:'Arabic kids animation.',em:'',w:'https://spacetoon.com/'},
+{id:'k5',n:'Baraem — براعم',cat:'kids',co:'QA',fl:'🇶🇦',ic:'🌸',src:'AJE',lg:'ara',live:1,d:"Baraem Arabic children's channel.",em:'https://www.youtube.com/embed/live_stream?channel=UCWRUJbXBNS3N0vLdS74h2tg&autoplay=1',w:'https://www.aljazeera.com/baraem/'},
+{id:'k6',n:'Tubi Kids',cat:'kids',co:'US',fl:'🇺🇸',ic:'🌈',src:'Tubi',lg:'eng',d:'Free kids shows on Tubi.',em:'',w:'https://tubitv.com/category/kids'},
+{id:'k7',n:'Nickelodeon Free',cat:'kids',co:'US',fl:'🇺🇸',ic:'🟠',src:'YouTube',lg:'eng',live:1,d:'Free Nickelodeon clips.',em:'https://www.youtube.com/embed/live_stream?channel=UC1Y71DGKQBmOiLRqiTX-51A&autoplay=1',w:'https://www.youtube.com/@NickelodeonTV'},
+{id:'k8',n:'Super Simple Songs',cat:'kids',co:'CA',fl:'🇨🇦',ic:'🎶',src:'YouTube',lg:'eng',live:1,d:'Kids songs and nursery rhymes.',em:'https://www.youtube.com/embed/live_stream?channel=UCLsooMJoIpl_7ux2jvdPB6Q&autoplay=1',w:'https://www.youtube.com/@SuperSimpleSongs'},
+{id:'i1',n:'Mecca Live — الكعبة المشرفة',cat:'mecca',co:'SA',fl:'🇸🇦',ic:'🕋',src:'Haramain',lg:'ara',live:1,d:'Live 24/7 Holy Kaaba stream.',em:'https://www.youtube.com/embed/live_stream?channel=UCGBqFBYDMBELioUqLmTGLBQ&autoplay=1',w:'https://www.youtube.com/@HaramainInfo'},
+{id:'i2',n:'Madinah Live — المسجد النبوي',cat:'mecca',co:'SA',fl:'🇸🇦',ic:'🕌',src:'Haramain',lg:'ara',live:1,d:"Live Prophet's Mosque Madinah.",em:'https://www.youtube.com/embed/live_stream?channel=UCFONiJLMlpBUO3P0aJr8rqA&autoplay=1',w:'https://www.youtube.com/@haramainlive'},
+{id:'i3',n:'Quran Radio — إذاعة القرآن',cat:'quran',co:'SA',fl:'🇸🇦',ic:'📖',src:'Saudi Radio',lg:'ara',live:1,d:'Saudi Quran Radio 24/7.',em:'https://www.youtube.com/embed/live_stream?channel=UC9YPRL1BsIi1cwBQxSrXnBg&autoplay=1',w:'https://www.youtube.com/results?search_query=quran+radio+live'},
+{id:'i4',n:'Mishary Rashid Alafasy',cat:'quran',co:'KW',fl:'🇰🇼',ic:'📿',src:'YouTube',lg:'ara',d:'Full Quran recitation.',em:'https://www.youtube.com/embed/live_stream?channel=UChmBr2UmXh9JopTFdxoQQ4g&autoplay=1',w:'https://www.youtube.com/@MisharyRashidAlafasy'},
+{id:'i5',n:'Mufti Menk',cat:'lectures',co:'Int',fl:'🌍',ic:'🎓',src:'YouTube',lg:'eng',live:1,d:'Popular Islamic lectures.',em:'https://www.youtube.com/embed/live_stream?channel=UCKl2Z_p3beINKMFnXh5EJOg&autoplay=1',w:'https://www.youtube.com/@MuftiMenk'},
+{id:'i6',n:'Nouman Ali Khan',cat:'lectures',co:'US',fl:'🇺🇸',ic:'📚',src:'Bayyinah',lg:'eng',live:1,d:'Quran tafsir and Islamic lectures.',em:'https://www.youtube.com/embed/live_stream?channel=UCITtPY1yBVzFjKFobEBfGWA&autoplay=1',w:'https://www.youtube.com/@BayyinahTV'},
+{id:'i7',n:'Huda TV — هدى',cat:'lectures',co:'EG',fl:'🇪🇬',ic:'☀️',src:'HudaTV',lg:'ara',live:1,d:'Islamic education Arabic/English.',em:'https://www.youtube.com/embed/live_stream?channel=UCpYAnfn5Aaas3k5yHBuIkyA&autoplay=1',w:'https://www.huda.tv/'},
+{id:'i8',n:'Sheikh Assim Al-Hakeem',cat:'lectures',co:'SA',fl:'🇸🇦',ic:'🌙',src:'YouTube',lg:'eng',live:1,d:'Islamic Q&A and lectures.',em:'https://www.youtube.com/embed/live_stream?channel=UCl6UEWMfBNcDwBJMNWNJnqQ&autoplay=1',w:'https://www.youtube.com/@assimalhakeem'},
+{id:'i9',n:'Islamic Guidance UK',cat:'lectures',co:'GB',fl:'🇬🇧',ic:'🕊',src:'YouTube',lg:'eng',live:1,d:'English Islamic reminders.',em:'https://www.youtube.com/embed/live_stream?channel=UCnqKIQDfqSZCCF_gCjb2IZA&autoplay=1',w:'https://www.youtube.com/@IslamicGuidance'},
+{id:'m1',n:'ICU Advantage',cat:'icu',co:'US',fl:'🇺🇸',ic:'🫁',src:'YouTube',lg:'eng',live:1,d:'ICU nursing: ventilators, ABGs, drips.',em:'https://www.youtube.com/embed/live_stream?channel=UCcRFtyFIhRgETKM2UqvZRjQ&autoplay=1',w:'https://www.youtube.com/@ICUAdvantage'},
+{id:'m2',n:'LITFL Critical Care',cat:'icu',co:'AU',fl:'🇦🇺',ic:'🏥',src:'LITFL',lg:'eng',d:'ECG, toxicology, resuscitation guides.',em:'',w:'https://litfl.com/'},
+{id:'m3',n:'FreeCME — ICU',cat:'icu',co:'US',fl:'🇺🇸',ic:'📜',src:'FreeCME',lg:'eng',d:'Free CME: septic shock, ventilation.',em:'',w:'https://www.freecme.com/specialties/critical-care'},
+{id:'m4',n:'Harvard Critical Care CME',cat:'icu',co:'US',fl:'🇺🇸',ic:'🎓',src:'Harvard',lg:'eng',d:'Harvard Medical School CME 2026.',em:'',w:'https://criticalmedboston.com/'},
+{id:'m5',n:'RegisteredNurseRN',cat:'nursing',co:'US',fl:'🇺🇸',ic:'💉',src:'YouTube',lg:'eng',live:1,d:'NCLEX review, nursing skills.',em:'https://www.youtube.com/embed/live_stream?channel=UCE2UO4-kNqXKVJT-QnLXSnA&autoplay=1',w:'https://www.youtube.com/@RegisteredNurseRN'},
+{id:'m6',n:'Simple Nursing',cat:'nursing',co:'US',fl:'🇺🇸',ic:'🎯',src:'YouTube',lg:'eng',live:1,d:'Mnemonic nursing pharmacology.',em:'https://www.youtube.com/embed/live_stream?channel=UCacUIwdLQG8VNwlq64fkD_A&autoplay=1',w:'https://www.youtube.com/@simplenursing'},
+{id:'m7',n:'Learn With Nurses Webinars',cat:'webinar',co:'GB',fl:'🇬🇧',ic:'🎓',src:'LWN',lg:'eng',live:1,d:'Free 40-min CPD webinars with certificate.',em:'',w:'https://learnwithnurses.org/webinars/'},
+{id:'m8',n:'RCNi CPD Webinars',cat:'webinar',co:'GB',fl:'🇬🇧',ic:'📋',src:'RCNi',lg:'eng',live:1,d:'Free 2-hour CPD webinars for nurses.',em:'',w:'https://rcni.com/cpd-webinars-on-demand'},
+{id:'m9',n:'ESICM ICU Webinars',cat:'webinar',co:'EU',fl:'🇪🇺',ic:'🔴',src:'ESICM',lg:'eng',live:1,d:'European ICU Society webinars.',em:'',w:'https://www.esicm.org/education/webinars/'},
+{id:'m10',n:'Ninja Nerd Pharmacology',cat:'pharma',co:'US',fl:'🇺🇸',ic:'💊',src:'YouTube',lg:'eng',live:1,d:'Deep pharmacology lectures.',em:'https://www.youtube.com/embed/live_stream?channel=UC6QYFutt9cluQ3uSM963_KQ&autoplay=1',w:'https://www.youtube.com/@NinjaNerdScience'},
+{id:'m11',n:'MedCram Clinical Reviews',cat:'clinical',co:'US',fl:'🇺🇸',ic:'🩺',src:'MedCram',lg:'eng',live:1,d:'Sepsis, ARDS, ECG lectures.',em:'https://www.youtube.com/embed/live_stream?channel=UCG-iSMVtWbbwDDe-zraf8Cg&autoplay=1',w:'https://www.medcram.com/'},
+{id:'m12',n:'Osmosis Medical',cat:'anatomy',co:'US',fl:'🇺🇸',ic:'🔵',src:'Osmosis',lg:'eng',live:1,d:'Pathophysiology and nursing videos.',em:'https://www.youtube.com/embed/live_stream?channel=UCNI0qbn4SuAEByaBjTIkX0g&autoplay=1',w:'https://www.youtube.com/@osmosis'},
+{id:'m13',n:'Khan Academy Health',cat:'anatomy',co:'Int',fl:'🌍',ic:'🦴',src:'Khan',lg:'eng',live:1,d:'Free anatomy and physiology.',em:'https://www.youtube.com/embed/live_stream?channel=UC4a-Gbdw7vOaccHmFo40b9g&autoplay=1',w:'https://www.khanacademy.org/science/health-and-medicine'},
+{id:'m14',n:'Coursera Medical Courses',cat:'cme',co:'Int',fl:'🌍',ic:'🎓',src:'Coursera',lg:'eng',d:'Free medical courses — Johns Hopkins.',em:'',w:'https://www.coursera.org/browse/health'},
+{id:'m15',n:'WHO Learning Hub',cat:'cme',co:'Int',fl:'🌍',ic:'🌐',src:'WHO',lg:'eng',d:'Free WHO courses for healthcare workers.',em:'',w:'https://www.who.int/about/who-we-are/our-work/who-academy'},
+{id:'m16',n:'Medscape Nursing CE',cat:'cme',co:'US',fl:'🇺🇸',ic:'📜',src:'Medscape',lg:'eng',d:'Free CE for nurses.',em:'',w:'https://www.medscape.com/nurses'},
+{id:'m17',n:'Alison Nursing Diplomas',cat:'cme',co:'Int',fl:'🌍',ic:'🏅',src:'Alison',lg:'eng',d:'Free online nursing diplomas.',em:'',w:'https://alison.com/courses/nursing-healthcare'},
+{id:'m18',n:'Nurse Blake',cat:'youtube',co:'US',fl:'🇺🇸',ic:'😂',src:'YouTube',lg:'eng',live:1,d:'Nursing humor and ICU stories.',em:'https://www.youtube.com/embed/live_stream?channel=UCGAd3mUPAucrQ6dNkjzSLEA&autoplay=1',w:'https://www.youtube.com/@NurseBlake'},
+{id:'mu1',n:'TED Talks',cat:'tv',co:'Int',fl:'🌍',ic:'💡',src:'TED',lg:'eng',live:1,d:'Free TED Talks.',em:'https://www.youtube.com/embed/live_stream?channel=UCAuUUnT6oDeKwE6v1NGQxug&autoplay=1',w:'https://www.ted.com/talks'},
+{id:'mu2',n:'Pluto TV Live',cat:'tv',co:'Int',fl:'🌍',ic:'📺',src:'Pluto',lg:'eng',live:1,d:'100+ free live channels.',em:'',w:'https://pluto.tv/en/live-tv'},
+];
+
+let favs=JSON.parse(localStorage.getItem('fx_f')||'[]');
+let pins=JSON.parse(localStorage.getItem('fx_p')||'[]');
+let recent=JSON.parse(localStorage.getItem('fx_r')||'[]');
+let activeCat='all',activeCo='all',activeLang='all';
+let showFavs=false,searchQ='',activeTab='all',pg=1,curItem=null;
+const PAGE=48;
+
+const countries=[...new Set(DATA.map(d=>d.co))].sort();
+const csel=document.getElementById('csel');
+for(const c of countries){const o=document.createElement('option');o.value=c;o.textContent=c;csel.appendChild(o);}
+
+function updateStats(){
+  document.getElementById('stotal').textContent=getFiltered().length;
+  document.getElementById('stv').textContent=DATA.filter(d=>['tv','news','sports','arabic','french','turkish','indian'].includes(d.cat)).length;
+  document.getElementById('sfilms').textContent=DATA.filter(d=>['films','classic'].includes(d.cat)).length;
+  document.getElementById('sseries').textContent=DATA.filter(d=>d.cat==='series').length;
+  document.getElementById('smed').textContent=DATA.filter(d=>MED.includes(d.cat)).length;
+  document.getElementById('sfavs').textContent=favs.length;
+}
+
+function initPrayer(){
+  const now=new Date(),cur=now.getHours()*60+now.getMinutes();
+  const T=[{n:'Fajr',h:5,m:12},{n:'Sunrise',h:6,m:38},{n:'Dhuhr',h:12,m:10},{n:'Asr',h:15,m:40},{n:'Maghrib',h:18,m:5},{n:'Isha',h:19,m:30}];
+  let ni=T.findIndex(t=>t.h*60+t.m>cur);if(ni===-1)ni=0;
+  document.getElementById('ptimes').innerHTML=T.map((t,i)=>`<div class="pt${i===ni?' active':''}"><div class="pt-n">${t.n}</div><div class="pt-t">${String(t.h).padStart(2,'0')}:${String(t.m).padStart(2,'0')}</div></div>`).join('');
+  const jd=Math.floor((now/86400000)+2440587.5);
+  let l=jd-1948440+10632,n=Math.floor((l-1)/10631);l=l-10631*n+354;
+  const j=Math.floor((10985-l)/5316)*Math.floor((50*l)/17719)+Math.floor(l/5670)*Math.floor((43*l)/15238);
+  l=l-Math.floor((30-j)/15)*Math.floor((17719*j)/50)-Math.floor(j/16)*Math.floor((15238*j)/43)+29;
+  const mo=Math.floor((24*l)/709),dy=l-Math.floor((709*mo)/24),yr=30*n+j-30;
+  const mn=['Muharram','Safar','Rabi I','Rabi II','Jumada I','Jumada II','Rajab',"Sha'ban",'Ramadan','Shawwal',"Dhu al-Qi'dah",'Dhu al-Hijjah'];
+  document.getElementById('hijriD').textContent=`${dy} ${mn[mo-1]||''} ${yr} AH`;
+}
+
+function addRecent(item){
+  recent=recent.filter(r=>r.id!==item.id);
+  recent.unshift({id:item.id,n:item.n,ic:item.ic||'📺'});
+  if(recent.length>10)recent=recent.slice(0,10);
+  localStorage.setItem('fx_r',JSON.stringify(recent));
+  renderRecent();
+}
+function renderRecent(){
+  if(!recent.length){document.getElementById('recentBar').classList.add('hidden');return;}
+  document.getElementById('recentBar').classList.remove('hidden');
+  document.getElementById('recentRow').innerHTML=recent.map(r=>`<div class="rchip" onclick="openById('${r.id}')">${r.ic} <span style="max-width:100px;overflow:hidden;text-overflow:ellipsis">${r.n}</span></div>`).join('');
+}
+function openById(id){const it=DATA.find(d=>d.id===id);if(it)openModal(it);}
+
+function getFiltered(){
+  let list=DATA;
+  const tc=TAB[activeTab];if(tc)list=list.filter(d=>tc.includes(d.cat));
+  if(showFavs)list=list.filter(d=>favs.includes(d.id));
+  if(activeCat!=='all'){
+    const CM={tv:['tv'],news:['news'],sports:['sports'],films:['films'],series:['series'],docs:['docs'],classic:['classic'],music:['music'],kids:['kids'],animation:['animation'],arabic:['arabic'],turkish:['turkish'],indian:['indian'],french:['french'],mecca:['mecca'],quran:['quran'],lectures:['lectures'],icu:['icu'],nursing:['nursing'],webinar:['webinar'],pharma:['pharma'],anatomy:['anatomy'],clinical:['clinical'],cme:['cme'],youtube:['youtube']};
+    const cats=CM[activeCat];if(cats)list=list.filter(d=>cats.includes(d.cat));
+  }
+  if(activeCo!=='all')list=list.filter(d=>d.co===activeCo);
+  if(activeLang!=='all')list=list.filter(d=>!d.lg||d.lg===activeLang);
+  if(searchQ)list=list.filter(d=>(d.n+' '+d.co+' '+d.cat+' '+d.src+' '+(d.d||'')).toLowerCase().includes(searchQ));
+  list.sort((a,b)=>(pins.includes(b.id)?1:0)-(pins.includes(a.id)?1:0));
+  return list;
+}
+
+function render(){
+  const list=getFiltered();
+  document.getElementById('stotal').textContent=list.length;
+  const tp=Math.ceil(list.length/PAGE);if(pg>tp&&tp>0)pg=1;
+  const items=list.slice((pg-1)*PAGE,pg*PAGE);
+  const grid=document.getElementById('grid');grid.innerHTML='';
+  if(!items.length){grid.innerHTML='<div class="empty">🔍<p style="font-size:11px;margin-top:.4rem">No results found.</p></div>';renderPager(0,0);return;}
+  for(const item of items){
+    const isFav=favs.includes(item.id),isPin=pins.includes(item.id);
+    const div=document.createElement('div');div.className='card';
+    div.innerHTML=`<div class="thumb bg-${item.cat}">
+      <span class="ico">${item.ic||'📺'}</span>
+      <span class="cb">${item.cat}</span>
+      <span class="tr${item.live?' live':''}">${item.live?'LIVE':'FREE'}</span>
+      <span class="sr">${item.src}</span>
+      ${isPin?'<span class="pin-ico">📌</span>':''}
+      <div class="pov">▶<small>${item.live?'Watch Live':'Play'}</small></div>
+    </div>
+    <div class="cbody">
+      <div class="cname" title="${item.n}">${item.n}</div>
+      <div class="cmeta">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">${item.fl} ${item.co}</span>
+        <div class="acts">
+          <button class="pinb${isPin?' on':''}" onclick="event.stopPropagation();togglePin('${item.id}')">${isPin?'📌':'📍'}</button>
+          <button class="fstar${isFav?' on':''}" onclick="event.stopPropagation();toggleFav('${item.id}')">${isFav?'★':'☆'}</button>
+        </div>
+      </div>
+    </div>`;
+    div.addEventListener('click',()=>openModal(item));
+    grid.appendChild(div);
+  }
+  renderPager(tp,list.length);
+}
+
+function renderPager(total,count){
+  const pb=document.getElementById('pgbar');
+  if(total<=1){pb.classList.add('hidden');return;}
+  pb.classList.remove('hidden');pb.innerHTML='';
+  const isMed=activeTab==='medical',isIsl=activeTab==='islamic';
+  const cc=isMed?' cur med':isIsl?' cur isl':' cur';
+  const s=Math.max(1,pg-2),e=Math.min(total,pg+2);
+  const mk=(t,p,a)=>{const b=document.createElement('button');b.className='pgbtn'+(a?cc:'');b.textContent=t;b.onclick=()=>{pg=p;render();window.scrollTo(0,200);};pb.appendChild(b);};
+  if(pg>1)mk('← Prev',pg-1,false);
+  for(let i=s;i<=e;i++)mk(i,i,i===pg);
+  if(pg<total)mk('Next →',pg+1,false);
+  const info=document.createElement('span');info.style.cssText='font-size:9px;color:#55556a;margin-left:4px';info.textContent=`${pg}/${total} · ${count} items`;pb.appendChild(info);
+}
+
+function setTab(tab,el){
+  activeTab=tab;activeCat='all';pg=1;showFavs=false;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));if(el)el.classList.add('on');
+  document.getElementById('fvbtn').classList.remove('on');
+  const isMed=tab==='medical',isIsl=tab==='islamic',isKids=tab==='kids',isAr=tab==='arabic',isReg=tab==='regional';
+  const ht={all:'Free <span style="color:#e63946">Live TV, Films,</span><br>Series &amp; More',tv:'Free <span style="color:#4cc9f0">Live TV</span> — Worldwide',films:'Free <span style="color:#c77dff">Films &amp; Classics</span>',series:'Free <span style="color:#f4a261">Series &amp; Shows</span>',kids:'Free <span style="color:#ff9f43">Kids &amp; Animation</span>',arabic:'Free <span style="color:#2dc653">Arabic Channels</span>',regional:'Free <span style="color:#c77dff">Regional Channels</span>',islamic:'Free <span style="color:#2dc653">Islamic Content</span>',medical:'Free <span style="color:#00b4d8">Medical &amp; Nursing</span>'};
+  document.getElementById('htitle').innerHTML=ht[tab]||ht.all;
+  const hs={all:'100% free — live TV, films, series, kids, Islamic & medical worldwide.',tv:'Free public TV — news, sports, entertainment.',films:'Public domain + Tubi, Plex, Crackle and more.',series:'Free series from Tubi, Peacock, Plex and more.',kids:'Free kids TV and animation in Arabic & English.',arabic:'Free Arabic channels — news, entertainment.',regional:'Free Turkish, Indian and French channels.',islamic:'Mecca live, Quran recitation, lectures & prayer times.',medical:'ICU, nursing, pharmacology, CME courses & webinars.'};
+  document.getElementById('hsub').textContent=hs[tab]||hs.all;
+  const pr=document.getElementById('pillsRow');
+  if(isMed){
+    pr.innerHTML=`<button class="pill on me" onclick="setCat('all',this)">All Medical</button><button class="pill cy" onclick="setCat('icu',this)">🫁 ICU</button><button class="pill pu" onclick="setCat('nursing',this)">💉 Nursing</button><button class="pill" onclick="setCat('webinar',this)" style="color:#fff;background:#e63946;border-color:transparent">🔴 Webinars</button><button class="pill or" onclick="setCat('pharma',this)">💊 Pharma</button><button class="pill sp" onclick="setCat('anatomy',this)">🦴 Anatomy</button><button class="pill bl" onclick="setCat('clinical',this)">🩺 Clinical</button><button class="pill pu" onclick="setCat('cme',this)">📜 CME</button>`;
+  }else if(isIsl){
+    pr.innerHTML=`<button class="pill on is" onclick="setCat('all',this)">All Islamic</button><button class="pill" style="color:#fff;background:#c9a227;border-color:transparent" onclick="setCat('mecca',this)">🕋 Mecca Live</button><button class="pill is" onclick="setCat('quran',this)">📖 Quran</button><button class="pill sp" onclick="setCat('lectures',this)">🎓 Lectures</button>`;
+  }else if(isKids){
+    pr.innerHTML=`<button class="pill on" onclick="setCat('all',this)">All Kids</button><button class="pill" style="color:#09090f;background:#ff9f43;border-color:transparent" onclick="setCat('kids',this)">🧒 Kids TV</button><button class="pill pu" onclick="setCat('animation',this)">🎨 Animation</button>`;
+  }else if(isAr){
+    pr.innerHTML=`<button class="pill on te" onclick="setCat('all',this)">كل القنوات</button><button class="pill" onclick="setCat('news',this)">📰 أخبار</button><button class="pill" onclick="setCat('kids',this)">🧒 أطفال</button>`;
+  }else if(isReg){
+    pr.innerHTML=`<button class="pill on" onclick="setCat('all',this)">All Regional</button><button class="pill" onclick="setCat('turkish',this)">🇹🇷 Turkish</button><button class="pill" onclick="setCat('indian',this)">🇮🇳 Indian</button><button class="pill" onclick="setCat('french',this)">🇫🇷 French</button>`;
+  }else{
+    pr.innerHTML=`<button class="pill on" onclick="setCat('all',this)">All</button><button class="pill bl" onclick="setCat('tv',this)">📡 Live TV</button><button class="pill" onclick="setCat('news',this)">📰 News</button><button class="pill sp" onclick="setCat('sports',this)">⚽ Sports</button><button class="pill pu" onclick="setCat('films',this)">🎬 Films</button><button class="pill or" onclick="setCat('series',this)">📺 Series</button><button class="pill sp" onclick="setCat('docs',this)">🔬 Docs</button><button class="pill gr" onclick="setCat('classic',this)">🎞 Classics</button><button class="pill" style="color:#09090f;background:#ff9f43;border-color:transparent" onclick="setCat('kids',this)">🧒 Kids</button><button class="pill or" onclick="setCat('music',this)">🎵 Music</button><select class="hsel" id="csel2" onchange="setCountry(this.value)" style="border-radius:20px;padding:4px 22px 4px 10px"><option value="all">🌍 Country</option></select>`;
+    const cs2=document.getElementById('csel2');if(cs2){for(const c of countries){const o=document.createElement('option');o.value=c;o.textContent=c;cs2.appendChild(o);}}
+  }
+  document.getElementById('prayerBar').classList.toggle('hidden',!isIsl);
+  if(isIsl)initPrayer();
+  const gl={all:'ALL CONTENT',tv:'LIVE TV',films:'FILMS & CLASSICS',series:'SERIES',kids:'KIDS & ANIMATION',arabic:'ARABIC CHANNELS',regional:'REGIONAL CHANNELS',islamic:'ISLAMIC CONTENT',medical:'MEDICAL & NURSING'};
+  document.getElementById('gtitle').textContent=gl[tab]||'ALL CONTENT';
+  render();
+}
+
+function setCat(cat,el){
+  activeCat=cat;pg=1;
+  document.querySelectorAll('.pills .pill').forEach(p=>p.classList.remove('on'));
+  render();
+}
+function setCountry(v){activeCo=v;pg=1;render();}
+function setLang(v){activeLang=v;pg=1;render();}
+function toggleFavs(){showFavs=!showFavs;document.getElementById('fvbtn').classList.toggle('on',showFavs);render();}
+function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.setItem('fx_f',JSON.stringify(favs));document.getElementById('sfavs').textContent=favs.length;render();}
+function togglePin(id){pins=pins.includes(id)?pins.filter(x=>x!==id):[...pins,id];localStorage.setItem('fx_p',JSON.stringify(pins));render();}
+function resetAll(){activeTab='all';activeCat='all';activeCo='all';activeLang='all';showFavs=false;searchQ='';pg=1;document.getElementById('sq').value='';setTab('all',document.querySelector('.tab'));}
+
+function openModal(item){
+  curItem=item;addRecent(item);
+  document.getElementById('mflag').textContent=item.fl||'';
+  document.getElementById('mtitle').textContent=item.n;
+  document.getElementById('mdesc').textContent=item.d||'Free content.';
+  const fav=favs.includes(item.id),pin=pins.includes(item.id);
+  document.getElementById('mfavb').textContent=fav?'★ Saved':'☆ Save';
+  document.getElementById('mpinb').textContent=pin?'📌 Pinned':'📍 Pin';
+  const vw=document.getElementById('vwrap');
+  const isMed=MED.includes(item.cat),isIsl=ISL.includes(item.cat);
+  const bc=isMed?'wbtn med':isIsl?'wbtn isl':'wbtn';
+  if(item.em){
+    vw.innerHTML='<iframe src="'+item.em+'" allowfullscreen allow="autoplay;encrypted-media;picture-in-picture"></iframe><button class="pip-ov" onclick="mPip()">⧉ PiP</button>';
+  }else{
+    vw.innerHTML='<div class="vph"><span class="vi">'+item.ic+'</span><p>'+item.d+'</p><a class="'+bc+'" href="'+item.w+'" target="_blank" rel="noopener">'+(isMed?'📖 Open Resource':isIsl?'🕌 Open Channel':item.live?'📺 Watch Live':'▶ Watch Free')+'</a></div>';
+  }
+  document.getElementById('mbs').innerHTML='<span class="mb">'+item.cat+'</span><span class="mb" style="color:#2dc653">'+(item.live?'<span class="ldot"></span>Live':'✓ Free')+'</span><span class="mb">'+item.fl+' '+item.co+'</span><span class="mb">via '+item.src+'</span>'+(item.w?'<a href="'+item.w+'" target="_blank" rel="noopener" class="mb" style="color:#00b4d8;text-decoration:none">🔗 Open</a>':'');
+  document.getElementById('modal').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){document.getElementById('modal').classList.add('hidden');document.getElementById('vwrap').innerHTML='';document.body.style.overflow='';curItem=null;}
+function mFav(){if(curItem){toggleFav(curItem.id);document.getElementById('mfavb').textContent=favs.includes(curItem.id)?'★ Saved':'☆ Save';}}
+function mPin(){if(curItem){togglePin(curItem.id);document.getElementById('mpinb').textContent=pins.includes(curItem.id)?'📌 Pinned':'📍 Pin';}}
+function mPip(){if(!curItem||!curItem.em)return;document.getElementById('pipC').innerHTML='<iframe src="'+curItem.em+'" allowfullscreen allow="autoplay;encrypted-media"></iframe>';document.getElementById('pipL').textContent=curItem.n;document.getElementById('pip').classList.add('show');closeModal();}
+function togglePip(){const p=document.getElementById('pip');p.classList.toggle('show');if(!p.classList.contains('show'))document.getElementById('pipC').innerHTML='';}
+function closePip(){document.getElementById('pip').classList.remove('show');document.getElementById('pipC').innerHTML='';}
+function toggleTheme(){
+  const d=document.body;
+  if(d.style.background==='#f4f4f8'){d.style.background='#09090f';d.style.color='#f0f0f8';document.getElementById('thbtn').textContent='🌙';}
+  else{d.style.background='#f4f4f8';d.style.color='#0a0a1a';document.getElementById('thbtn').textContent='☀️';}
+}
+
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+document.getElementById('sq').addEventListener('input',e=>{searchQ=e.target.value.toLowerCase();pg=1;render();});
+
+async function loadLive(){
+  try{
+    const[cr,sr]=await Promise.all([fetch('https://iptv-org.github.io/api/channels.json'),fetch('https://iptv-org.github.io/api/streams.json')]);
+    const channels=await cr.json(),streams=await sr.json();
+    const sm={};for(const s of streams){if(s.status==='online'&&!sm[s.channel])sm[s.channel]=s.url;}
+    const CM={news:'news',sports:'sports',music:'music',entertainment:'tv',general:'tv',movies:'films',series:'series',documentary:'docs',kids:'kids',animated:'animation',cooking:'tv',travel:'tv',lifestyle:'tv',business:'news',weather:'news',educational:'docs',comedy:'series',crime:'series',religious:'lectures',legislative:'tv'};
+    let added=0;
+    for(const ch of channels){
+      if(ch.is_nsfw||ch.closed)continue;
+      if(DATA.find(d=>d.n.toLowerCase()===ch.name.toLowerCase()))continue;
+      const cat=CM[(ch.categories&&ch.categories[0])||'general']||'tv';
+      DATA.push({id:'ip_'+ch.id,n:ch.name,cat,co:ch.country||'Int',fl:'🌍',ic:'📺',src:'iptv-org',lg:(ch.languages&&ch.languages[0])||'',live:1,d:ch.name+' — free public broadcast.',em:null,streamUrl:sm[ch.id]||null,w:ch.website||'#'});
+      added++;
+    }
+    document.getElementById('apiSt').textContent='✅ +'+added.toLocaleString()+' live channels';
+    updateStats();render();
+  }catch(e){document.getElementById('apiSt').textContent='📡 Offline — curated content loaded';}
+}
+
+renderRecent();
+updateStats();
+render();
+loadLive();
+</script>
+</body>
+</html>
